@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Allergic Reaction Action Plan Generator</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 15px;
+    background: #f7f9fc;
+    color: #222;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  form {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 0 12px #ccc;
+    max-width: 800px;
+    margin: auto;
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+  input[type=text], input[type=date], select, textarea {
+    width: 100%;
+    padding: 6px;
+    margin-top: 4px;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 1px solid #bbb;
+    font-size: 14px;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+  .small-input {
+    width: 150px;
+    display: inline-block;
+  }
+  button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 16px;
+    background: #0078d4;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  button:active {
+    background: #005ea2;
+  }
+  #actionPlan {
+    max-width: 800px;
+    margin: 25px auto;
+    background: white;
+    padding: 20px 30px 30px 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 14px #aaa;
+    display: none;
+  }
+  #actionPlan h2 {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .section {
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .section.green {
+    background-color: #d9f0d9;
+    border: 2px solid #5cb85c;
+  }
+  .section.yellow {
+    background-color: #fff3cd;
+    border: 2px solid #ffecb5;
+  }
+  .section.red {
+    background-color: #f8d7da;
+    border: 2px solid #d9534f;
+  }
+  .section h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .inline-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .inline-row > div {
+    flex: 1 1 45%;
+  }
+  .signature-box {
+    border-top: 1px solid #555;
+    width: 100%;
+    margin-top: 30px;
+    padding-top: 8px;
+    font-size: 13px;
+    color: #555;
+  }
+  .signature-pair {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+  }
+  .signature-pair > div {
+    width: 48%;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+    margin-top: 40px;
+  }
+  /* Print styles */
+  @media print {
+    body {
+      background: white;
+      margin: 0;
+      color: black;
+    }
+    form, button, #printBtn {
+      display: none !important;
+    }
+    #actionPlan {
+      box-shadow: none;
+      border: none;
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+    }
+    .section {
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Allergic Reaction Action Plan Generator</h1>
+
+<form id="allergyForm">
+
+  <label for="patientName">Patient Name</label>
+  <input type="text" id="patientName" required />
+
+  <label for="dob">Date of Birth</label>
+  <input type="date" id="dob" required />
+
+  <label for="weight">Weight (kg)</label>
+  <input type="number" min="0" step="0.1" id="weight" required placeholder="Enter patient weight in kilograms" />
+
+  <label for="allergyTriggers">Allergy Triggers (comma separated)</label>
+  <input type="text" id="allergyTriggers" placeholder="e.g. peanuts, bee sting, penicillin" required />
+
+  <label for="knownSymptoms">Known Symptoms / Reactions</label>
+  <textarea id="knownSymptoms" placeholder="e.g. hives, swelling, wheezing"></textarea>
+
+  <label for="epiPenAvailable">Does patient have an Epinephrine injector?</label>
+  <select id="epiPenAvailable" required>
+    <option value="">-- Select --</option>
+    <option value="Yes">Yes</option>
+    <option value="No">No</option>
+  </select>
+
+  <label for="medications">Other Medications / Notes</label>
+  <textarea id="medications" placeholder="Other medications, instructions"></textarea>
+
+  <label for="emergencyContact">Emergency Contact Name</label>
+  <input type="text" id="emergencyContact" required />
+
+  <label for="emergencyPhone">Emergency Contact Phone</label>
+  <input type="text" id="emergencyPhone" required />
+
+  <label for="doctorName">Doctor/Healthcare Provider Name</label>
+  <input type="text" id="doctorName" />
+
+  <label for="doctorPhone">Doctor Phone</label>
+  <input type="text" id="doctorPhone" />
+
+  <button type="button" id="generateBtn">Generate Action Plan</button>
+</form>
+
+<div id="actionPlan" role="region" aria-live="polite" aria-label="Generated Allergic Reaction Action Plan">
+
+  <h2>Allergic Reaction Action Plan</h2>
+
+  <div class="inline-row" style="margin-bottom: 15px;">
+    <div><strong>Name:</strong> <span id="apName"></span></div>
+    <div><strong>D.O.B:</strong> <span id="apDob"></span></div>
+    <div><strong>Weight (kg):</strong> <span id="apWeight"></span></div>
+  </div>
+
+  <div><strong>Allergy Triggers:</strong> <span id="apTriggers"></span></div>
+  <div style="margin-top:6px;"><strong>Known Symptoms:</strong> <span id="apSymptoms"></span></div>
+  <div style="margin-top:6px;"><strong>Epinephrine Injector:</strong> <span id="apEpiPen"></span></div>
+
+  <div class="section green" aria-label="Mild symptoms instructions">
+    <h3>Mild Symptoms Only</h3>
+    <ul>
+      <li>Mouth: itching, tingling or swelling of lips, tongue, mouth</li>
+      <li>Skin: hives, itchy rash, swelling of face or extremities</li>
+      <li>Gut: nausea, abdominal pain, vomiting, diarrhea</li>
+    </ul>
+    <p><strong>Action:</strong> Stay with patient. Give antihistamine if prescribed. Watch closely for worsening symptoms.</p>
+  </div>
+
+  <div class="section yellow" aria-label="Moderate symptoms instructions">
+    <h3>Moderate Symptoms or Suspected Ingestion</h3>
+    <p>One or more of the following:</p>
+    <ul>
+      <li>Mouth: swelling of tongue or throat</li>
+      <li>Skin: widespread hives, flushing</li>
+      <li>Gut: vomiting, diarrhea</li>
+      <li>Respiratory: cough, wheeze, difficulty breathing</li>
+    </ul>
+    <p><strong>Action:</strong> Give epinephrine immediately if available. Call emergency services. Lie patient flat, or sit if breathing difficulty.</p>
+  </div>
+
+  <div class="section red" aria-label="Severe symptoms and anaphylaxis instructions">
+    <h3>Severe Symptoms / Anaphylaxis</h3>
+    <p>Any of the following:</p>
+    <ul>
+      <li>Difficulty breathing, wheeze or persistent cough</li>
+      <li>Swelling of throat or tongue</li>
+      <li>Difficulty talking or hoarse voice</li>
+      <li>Persistent dizziness or collapse</li>
+    </ul>
+    <p><strong>Action:</strong></p>
+    <ol>
+      <li><strong>Inject epinephrine immediately:</strong></li>
+      <ul>
+        <li>IM (thigh): <span id="doseIM"></span></li>
+        <li>IV (if applicable): <span id="doseIV"></span></li>
+      </ul>
+      <li>Call emergency services (e.g., 911).</li>
+      <li>Lie patient flat, raise legs if possible.</li>
+      <li>Repeat epinephrine every 5 minutes if symptoms persist.</li>
+      <li>Administer antihistamines or inhalers if prescribed.</li>
+    </ol>
+  </div>
+
+  <div class="section" style="border: 2px solid #333;">
+    <h3>Medications / Doses</h3>
+    <p><strong>Loratadine (antihistamine):</strong> <span id="doseLoratadine"></span></p>
+    <p><strong>Salbutamol nebulizer dose:</strong> <span id="doseSalbutamol"></span></p>
+    <p id="apMedications" style="white-space: pre-wrap; margin-top: 10px;"></p>
+  </div>
+
+  <div class="section" style="border: 2px solid #333;">
+    <h3>Emergency Contacts</h3>
+    <p><strong>Name:</strong> <span id="apEmergencyName"></span></p>
+    <p><strong>Phone:</strong> <span id="apEmergencyPhone"></span></p>
+    <p><strong>Doctor/Healthcare Provider:</strong> <span id="apDoctorName"></span></p>
+    <p><strong>Doctor Phone:</strong> <span id="apDoctorPhone"></span></p>
+  </div>
+
+  <div class="signature-pair" style="margin-top:40px;">
+    <div>
+      <div class="signature-box"></div>
+      <p>Parent / Guardian Signature</p>
+      <p>Date:</p>
+    </div>
+    <div>
+      <div class="signature-box"></div>
+      <p>Physician / Healthcare Provider Signature</p>
+      <p>Date:</p>
+    </div>
+  </div>
+
+  <div class="footer-note">* This action plan is a guide only. In an emergency, always call emergency services immediately.</div>
+
+  <button id="printBtn" style="margin-top:30px; background:#28a745;">Print / Download PDF</button>
+</div>
+
+<script>
+  function calculateAge(dob) {
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
+  }
+
+  function formatDose(value) {
+    return Number(value).toFixed(2).replace(/\.00$/, '');
+  }
+
+  const form = document.getElementById("allergyForm");
+  const actionPlan = document.getElementById("actionPlan");
+
+  const generateBtn = document.getElementById("generateBtn");
+  const printBtn = document.getElementById("printBtn");
+
+  generateBtn.addEventListener("click", () => {
+    // Validate required fields:
+    if (!form.patientName.value.trim()) return alert("Please enter the Patient Name.");
+    if (!form.dob.value) return alert("Please enter Date of Birth.");
+    if (!form.weight.value || Number(form.weight.value) <= 0) return alert("Please enter a valid Weight (kg).");
+    if (!form.allergyTriggers.value.trim()) return alert("Please enter Allergy Triggers.");
+    if (!form.epiPenAvailable.value) return alert("Please select Epinephrine injector availability.");
+    if (!form.emergencyContact.value.trim()) return alert("Please enter Emergency Contact Name.");
+    if (!form.emergencyPhone.value.trim()) return alert("Please enter Emergency Contact Phone.");
+
+    // Parse inputs
+    const weight = Number(form.weight.value);
+    const dob = form.dob.value;
+    const age = calculateAge(dob);
+
+    // Calculate doses:
+    // IM epinephrine 0.01ml/kg of 1:1000 (max dose ~0.5ml commonly)
+    // IV epinephrine 0.1ml/kg of 1:10000
+    const doseIMml = weight * 0.01;
+    const doseIVml = weight * 0.1;
+
+    // Loratadine dosing:
+    // 2.5mg daily (1 year - 12 kg), 5mg daily (12-30kg), 10mg daily (>30kg)
+    let loratadineDose = "";
+    if (weight < 12) loratadineDose = "2.5 mg daily";
+    else if (weight >= 12 && weight <= 30) loratadineDose = "5 mg daily";
+    else loratadineDose = "10 mg daily";
+
+    // Salbutamol nebulizer:
+    // > 2 years old: 1mL + 3mL normal saline
+    // < 2 years old: 0.5mL + 3.5mL normal saline
+    let salbutamolDose = "";
+    if (age < 2) salbutamolDose = "0.5 mL salbutamol + 3.5 mL normal saline";
+    else salbutamolDose = "1 mL salbutamol + 3 mL normal saline";
+
+    // Fill output fields
+    document.getElementById("apName").textContent = form.patientName.value.trim();
+    document.getElementById("apDob").textContent = form.dob.value;
+    document.getElementById("apWeight").textContent = weight.toFixed(1);
+    document.getElementById("apTriggers").textContent = form.allergyTriggers.value.trim();
+    document.getElementById("apSymptoms").textContent = form.knownSymptoms.value.trim() || "N/A";
+    document.getElementById("apEpiPen").textContent = form.epiPenAvailable.value;
+
+    document.getElementById("doseIM").textContent = `${formatDose(doseIMml)} mL of 1:1000 (IM into thigh)`;
+    document.getElementById("doseIV").textContent = `${formatDose(doseIVml)} mL of 1:10000 (IV)`;
+
+    document.getElementById("doseLoratadine").textContent = loratadineDose;
+    document.getElementById("doseSalbutamol").textContent = salbutamolDose;
+
+    let otherMed = form.medications.value.trim();
+    document.getElementById("apMedications").textContent = otherMed ? otherMed : "N/A";
+
+    document.getElementById("apEmergencyName").textContent = form.emergencyContact.value.trim();
+    document.getElementById("apEmergencyPhone").textContent = form.emergencyPhone.value.trim();
+    document.getElementById("apDoctorName").textContent = form.doctorName.value.trim() || "N/A";
+    document.getElementById("apDoctorPhone").textContent = form.doctorPhone.value.trim() || "N/A";
+
+    form.style.display = "none";
+    actionPlan.style.display = "block";
+    printBtn.focus();
+  });
+
+  printBtn.addEventListener("click", () => {
+    window.print();
+  });
+</script>
+
+</body>
+</html>
